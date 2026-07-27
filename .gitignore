@@ -2,6 +2,9 @@ node_modules/
 dist/
 dist-ssr/
 Expense-tracker/
+.env
+.env.*
+!.env.example
 *.log
 *.local
 

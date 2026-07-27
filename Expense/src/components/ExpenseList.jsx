@@ -1,24 +1,38 @@
 import React from 'react';
+import { useSettings } from '../hooks/useSettings';
 
-const CATEGORY_ICONS = {
-  Food: '🍔',
-  Utilities: '💡',
-  Transportation: '🚗',
-  Entertainment: '🎬',
-  Work: '💼',
-  Housing: '🏠',
-  Healthcare: '🏥',
-  Other: '🏷️'
+const CATEGORY_SYMBOLS = {
+  Food: 'restaurant',
+  Utilities: 'lightbulb',
+  Transportation: 'directions_car',
+  Entertainment: 'movie',
+  Work: 'work',
+  Housing: 'home',
+  Healthcare: 'medical_services',
+  Other: 'label'
 };
 
-export default function ExpenseList({ expenses, onDeleteExpense, limit }) {
+const CATEGORY_COLOR_CLASSES = {
+  Food: 'bg-brand-purple/10 text-brand-purple',
+  Utilities: 'bg-brand-teal/10 text-brand-teal',
+  Transportation: 'bg-brand-purple/10 text-brand-purple',
+  Entertainment: 'bg-brand-purple/10 text-brand-purple',
+  Work: 'bg-brand-teal/10 text-brand-teal',
+  Housing: 'bg-brand-purple/10 text-brand-purple',
+  Healthcare: 'bg-brand-teal/10 text-brand-teal',
+  Other: 'bg-brand-teal/10 text-brand-teal'
+};
+
+export default function ExpenseList({ expenses, onDeleteExpense, onEditExpense, limit }) {
   const displayedExpenses = limit ? expenses.slice(0, limit) : expenses;
+  const { settings } = useSettings();
+  const currencyCode = settings?.currency || 'USD';
 
   if (expenses.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 px-6 text-center text-gray-400 gap-4">
+      <div className="flex flex-col items-center justify-center py-12 px-6 text-center text-on-surface-variant gap-4">
         <div className="text-4xl opacity-50">💸</div>
-        <p className="text-sm">No expenses logged yet. Add your first expense to get started!</p>
+        <p className="text-sm">No transactions logged yet. Add your first transaction to get started!</p>
       </div>
     );
   }
@@ -26,39 +40,64 @@ export default function ExpenseList({ expenses, onDeleteExpense, limit }) {
   const formatCurrency = (val) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD'
+      currency: currencyCode
     }).format(val);
   };
 
   return (
-    <div className="flex flex-col gap-3 max-h-[480px] overflow-y-auto pr-1">
-      {displayedExpenses.map((expense) => (
-        <div key={expense.id} className="bg-white/[0.02] border border-border-main rounded-xl p-4 flex justify-between items-center transition-all duration-200 hover:bg-white/[0.04] hover:border-white/12">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xl bg-white/5" title={expense.category}>
-              {CATEGORY_ICONS[expense.category] || '🏷️'}
+    <div className="space-y-4 flex-1 overflow-y-auto pr-2 max-h-[600px] transaction-scroll">
+      {displayedExpenses.map((expense) => {
+        const symbol = CATEGORY_SYMBOLS[expense.category] || 'label';
+        const colorClass = CATEGORY_COLOR_CLASSES[expense.category] || 'bg-brand-teal/10 text-brand-teal';
+        
+        return (
+          <div 
+            key={expense.id} 
+            className="flex items-center gap-4 group cursor-pointer p-2 hover:bg-surface-container-low rounded-xl transition-all"
+          >
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${colorClass}`}>
+              <span className="material-symbols-outlined">{symbol}</span>
             </div>
-            <div className="flex flex-col gap-0.5">
-              <span className="font-semibold text-sm text-white">{expense.title}</span>
-              <span className="text-xs text-gray-400">
+            
+            <div className="flex-1 overflow-hidden">
+              <p className="text-sm font-bold text-on-surface truncate">{expense.title}</p>
+              <p className="text-xs text-on-surface-variant truncate">
                 {expense.category} • {expense.date}
-              </span>
+              </p>
+            </div>
+            
+            <div className="flex items-center gap-2 shrink-0">
+              <p className="text-sm font-bold text-brand-coral mr-1">
+                -{formatCurrency(expense.amount)}
+              </p>
+              
+              {onEditExpense && (
+                <button
+                  className="text-on-surface-variant/50 hover:text-brand-teal cursor-pointer p-1 rounded-md transition-all duration-200 hover:bg-black/5 flex items-center"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEditExpense(expense);
+                  }}
+                  title="Edit Transaction"
+                >
+                  <span className="material-symbols-outlined text-[18px]">edit</span>
+                </button>
+              )}
+
+              <button
+                className="text-on-surface-variant/50 hover:text-brand-coral cursor-pointer p-1 rounded-md transition-all duration-200 hover:bg-black/5 flex items-center"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDeleteExpense(expense.id);
+                }}
+                title="Delete Transaction"
+              >
+                <span className="material-symbols-outlined text-[18px]">delete</span>
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="font-heading font-bold text-base text-brand-danger">
-              -{formatCurrency(expense.amount)}
-            </span>
-            <button
-              className="bg-transparent border-none text-gray-400 cursor-pointer p-1.5 rounded-md transition-all duration-200 hover:text-brand-danger hover:bg-brand-danger/10 flex items-center"
-              onClick={() => onDeleteExpense(expense.id)}
-              title="Delete Expense"
-            >
-              🗑️
-            </button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

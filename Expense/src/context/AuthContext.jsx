@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as fbSignOut } from 'firebase/auth';
-import { auth } from '../services/firebase';
+import { auth, googleProvider, signInWithPopup } from '../services/firebase';
 
 export const AuthContext = createContext();
 
@@ -50,6 +50,16 @@ export function AuthProvider({ children }) {
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
+  const loginWithGoogle = async () => {
+    if (isMock) {
+      const user = { uid: 'demo-google-uid', email: 'googleuser@example.com', displayName: 'Google User', photoURL: null };
+      localStorage.setItem('demo_user', JSON.stringify(user));
+      setCurrentUser(user);
+      return user;
+    }
+    return signInWithPopup(auth, googleProvider);
+  };
+
   const logout = async () => {
     if (isMock) {
       localStorage.removeItem('demo_user');
@@ -63,6 +73,7 @@ export function AuthProvider({ children }) {
     currentUser,
     login,
     signup,
+    loginWithGoogle,
     logout,
     loading
   };
