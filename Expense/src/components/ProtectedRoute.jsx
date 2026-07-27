@@ -7,17 +7,11 @@ export default function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div style={{
-        display: 'flex',
-        minHeight: '100vh',
-        width: '100vw',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'var(--bg-app)',
-        color: 'white',
-        fontFamily: 'var(--font-sans)'
-      }}>
-        Loading...
+      <div className="flex min-h-screen w-screen items-center justify-center bg-app-bg text-white font-sans">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-4 border-brand-primary border-t-transparent rounded-full animate-spin"></div>
+          <span className="text-sm font-medium text-gray-400">Loading your profile...</span>
+        </div>
       </div>
     );
   }

@@ -47,40 +47,40 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-wrapper">
-      <div className="auth-card">
-        <div className="auth-header">
-          <div className="logo-icon" style={{ margin: '0 auto' }}>$</div>
-          <h2 className="auth-title">{isSignUp ? 'Create an Account' : 'Welcome to SpendWise'}</h2>
-          <p className="auth-subtitle">
+    <div className="flex min-h-screen w-full items-center justify-center p-6 relative">
+      <div className="w-full max-w-[420px] bg-card-bg backdrop-blur-lg border border-border-main rounded-3xl p-8 shadow-2xl">
+        <div className="text-center mb-8">
+          <div className="bg-gradient-to-br from-brand-primary to-brand-secondary w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold font-heading text-white text-2xl shadow-[0_4px_14px_rgba(139,92,246,0.35)] mx-auto">
+            $
+          </div>
+          <h2 className="font-heading text-2xl font-bold text-white mt-4">
+            {isSignUp ? 'Create an Account' : 'Welcome to SpendWise'}
+          </h2>
+          <p className="text-gray-400 text-sm mt-2">
             {isSignUp ? 'Start tracking your monthly expenses efficiently' : 'Sign in to manage your budgets and savings'}
           </p>
         </div>
 
         {isMock && (
-          <div style={{
-            background: 'rgba(16, 185, 129, 0.1)',
-            border: '1px solid rgba(16, 185, 129, 0.2)',
-            color: '#a7f3d0',
-            padding: '0.75rem',
-            borderRadius: '8px',
-            fontSize: '0.8rem',
-            marginBottom: '1.25rem',
-            textAlign: 'center'
-          }}>
-            ⚙️ Running in Developer Demo Mode. Enter any email and password to log in.
+          <div className="bg-brand-secondary/10 border border-brand-secondary/20 text-emerald-300 p-3 rounded-xl text-xs mb-5 text-center flex flex-col gap-1">
+            <span className="font-semibold">⚙️ Developer Demo Mode Active</span>
+            <span>Enter any email & password to test instantly.</span>
           </div>
         )}
 
-        {error && <div className="error-message">{error}</div>}
+        {error && (
+          <div className="bg-brand-danger/10 border border-brand-danger/20 text-red-300 p-3 rounded-lg text-sm mb-5 text-center">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="email">Email Address</label>
+          <div className="mb-4 flex flex-col gap-1.5">
+            <label htmlFor="email" className="text-sm font-medium text-gray-200">Email Address</label>
             <input
               id="email"
               type="email"
-              className="form-control"
+              className="w-full bg-white/3 border border-border-main rounded-lg py-2.5 px-4 text-white font-sans text-sm transition-all duration-200 focus:outline-none focus:border-brand-primary focus:ring-3 focus:ring-brand-primary-glow focus:bg-white/6"
               placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -88,12 +88,12 @@ export default function Login() {
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
+          <div className="mb-5 flex flex-col gap-1.5">
+            <label htmlFor="password" className="text-sm font-medium text-gray-200">Password</label>
             <input
               id="password"
               type="password"
-              className="form-control"
+              className="w-full bg-white/3 border border-border-main rounded-lg py-2.5 px-4 text-white font-sans text-sm transition-all duration-200 focus:outline-none focus:border-brand-primary focus:ring-3 focus:ring-brand-primary-glow focus:bg-white/6"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -101,23 +101,27 @@ export default function Login() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem' }} disabled={loadingSubmit}>
+          <button 
+            type="submit" 
+            className="w-full bg-brand-primary text-white font-sans font-semibold text-sm py-2.5 px-6 rounded-lg transition-all duration-200 shadow-[0_4px_14px_rgba(139,92,246,0.35)] hover:bg-brand-primary-hover hover:-translate-y-px hover:shadow-[0_6px_20px_rgba(139,92,246,0.35)] active:translate-y-0 disabled:opacity-50" 
+            disabled={loadingSubmit}
+          >
             {loadingSubmit ? 'Authenticating...' : (isSignUp ? 'Sign Up' : 'Log In')}
           </button>
         </form>
 
-        <div className="auth-footer">
+        <div className="text-center mt-6 text-sm text-gray-400">
           {isSignUp ? (
             <>
               Already have an account?{' '}
-              <a href="#" className="auth-link" onClick={(e) => { e.preventDefault(); setIsSignUp(false); setError(''); }}>
+              <a href="#" className="text-brand-primary font-semibold hover:underline hover:text-brand-primary-hover" onClick={(e) => { e.preventDefault(); setIsSignUp(false); setError(''); }}>
                 Log In
               </a>
             </>
           ) : (
             <>
               Don't have an account?{' '}
-              <a href="#" className="auth-link" onClick={(e) => { e.preventDefault(); setIsSignUp(true); setError(''); }}>
+              <a href="#" className="text-brand-primary font-semibold hover:underline hover:text-brand-primary-hover" onClick={(e) => { e.preventDefault(); setIsSignUp(true); setError(''); }}>
                 Sign Up
               </a>
             </>

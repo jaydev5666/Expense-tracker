@@ -93,51 +93,54 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="header-container">
+      <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="page-title">Welcome back, {currentUser?.displayName || 'User'}</h1>
-          <p className="page-subtitle">Here is your financial status overview</p>
+          <h1 className="font-heading text-3xl font-bold text-white">Welcome back, {currentUser?.displayName || 'User'}</h1>
+          <p className="text-gray-400 text-sm mt-1">Here is your financial status overview</p>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="dashboard-grid">
-        <div className="card">
-          <h4 className="card-title">Total Spending</h4>
-          <div className="card-value">{formatCurrency(totalSpent)}</div>
-          <div className="card-desc">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="bg-card-bg backdrop-blur-md border border-border-main rounded-2xl p-6 shadow-2xl transition-all duration-300 hover:border-brand-primary/30">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Total Spending</h4>
+          <div className="font-heading text-3xl font-bold text-white">{formatCurrency(totalSpent)}</div>
+          <div className="text-xs text-gray-400 mt-2">
             All-time logged expenses
           </div>
         </div>
 
-        <div className="card">
-          <h4 className="card-title">This Month</h4>
-          <div className="card-value">{formatCurrency(thisMonthSpent)}</div>
-          <div className="card-desc">
+        <div className="bg-card-bg backdrop-blur-md border border-border-main rounded-2xl p-6 shadow-2xl transition-all duration-300 hover:border-brand-primary/30">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">This Month</h4>
+          <div className="font-heading text-3xl font-bold text-white">{formatCurrency(thisMonthSpent)}</div>
+          <div className="text-xs text-gray-400 mt-2">
             Spending in current calendar month
           </div>
         </div>
 
-        <div className="card">
-          <h4 className="card-title">Largest Single Expense</h4>
-          <div className="card-value">{formatCurrency(maxExpense)}</div>
-          <div className="card-desc text-danger">
+        <div className="bg-card-bg backdrop-blur-md border border-border-main rounded-2xl p-6 shadow-2xl transition-all duration-300 hover:border-brand-primary/30">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Largest Single Expense</h4>
+          <div className="font-heading text-3xl font-bold text-white">{formatCurrency(maxExpense)}</div>
+          <div className="text-xs text-brand-danger mt-2 flex items-center gap-1 font-medium">
             ⚠️ Peak transaction value
           </div>
         </div>
       </div>
 
-      <div className="visuals-container">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8 items-start">
         {/* Left Side: Form and Recent Expenses */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        <div className="flex flex-col gap-8">
           <ExpenseForm onAddExpense={addExpense} />
           
-          <div className="card">
-            <h3 className="card-title" style={{ color: 'white', marginBottom: '1.25rem', fontSize: '1.1rem' }}>
-              ⏰ Recent Expenses
+          <div className="bg-card-bg backdrop-blur-md border border-border-main rounded-2xl p-6 shadow-2xl transition-all duration-300 hover:border-brand-primary/30">
+            <h3 className="text-white font-semibold mb-5 text-lg font-heading flex items-center gap-2">
+              <span>⏰</span> Recent Expenses
             </h3>
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af' }}>Loading...</div>
+              <div className="text-center py-8 text-gray-400 text-sm">
+                <div className="w-6 h-6 border-2 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                Loading recent logs...
+              </div>
             ) : (
               <ExpenseList expenses={expenses} onDeleteExpense={deleteExpense} limit={5} />
             )}
@@ -145,17 +148,17 @@ export default function Dashboard() {
         </div>
 
         {/* Right Side: Chart breakdown */}
-        <div className="card chart-card" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-          <h3 className="card-title" style={{ color: 'white', marginBottom: '1.5rem', fontSize: '1.1rem' }}>
-            📊 Category Breakdown
+        <div className="bg-card-bg backdrop-blur-md border border-border-main rounded-2xl p-6 shadow-2xl transition-all duration-300 hover:border-brand-primary/30 flex flex-col min-h-[380px] h-full">
+          <h3 className="text-white font-semibold mb-6 text-lg font-heading flex items-center gap-2">
+            <span>📊</span> Category Breakdown
           </h3>
-          <div style={{ flex: 1, minHeight: '300px', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="flex-1 min-h-[300px] relative flex items-center justify-center">
             {expenses.length === 0 ? (
-              <div style={{ color: '#9ca3af', textAlign: 'center' }}>
+              <div className="text-gray-400 text-sm text-center">
                 Add expenses to see category breakdown chart.
               </div>
             ) : (
-              <div style={{ width: '100%', height: '100%', maxMaxHeight: '320px' }}>
+              <div className="w-full h-full max-h-[320px]">
                 <Doughnut data={chartData} options={chartOptions} />
               </div>
             )}

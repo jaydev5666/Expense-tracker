@@ -30,51 +30,50 @@ export default function AllExpenses() {
 
   return (
     <div>
-      <div className="header-container" style={{ marginBottom: '2rem' }}>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
-          <h1 className="page-title">All Expenses</h1>
-          <p className="page-subtitle">Detailed transaction history and statement filters</p>
+          <h1 className="font-heading text-3xl font-bold text-white">All Expenses</h1>
+          <p className="text-gray-400 text-sm mt-1">Detailed transaction history and statement filters</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'var(--bg-card)', padding: '0.5rem 1rem', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
-          <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Total View:</span>
-          <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.25rem', color: 'white' }}>
+        
+        <div className="flex items-center gap-4 bg-card-bg px-5 py-3 rounded-2xl border border-border-main shadow-lg">
+          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Total View:</span>
+          <span className="font-heading font-extrabold text-xl text-white">
             {formatCurrency(totalFiltered)}
           </span>
         </div>
       </div>
 
       {/* Filter and Sort bar */}
-      <div className="card" style={{ marginBottom: '2rem', padding: '1.25rem' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', gap: '1rem', flex: 1, minWidth: '280px' }}>
-            <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
-              <label htmlFor="filter-cat" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Category Filter</label>
+      <div className="bg-card-bg backdrop-blur-md border border-border-main rounded-2xl p-5 shadow-2xl transition-all duration-300 hover:border-brand-primary/30 mb-8">
+        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto sm:flex-1">
+            <div className="flex flex-col gap-1.5 flex-1">
+              <label htmlFor="filter-cat" className="text-xs font-semibold uppercase tracking-wider text-gray-400">Category Filter</label>
               <select
                 id="filter-cat"
-                className="form-control"
-                style={{ padding: '0.5rem 0.75rem' }}
+                className="w-full bg-white/3 border border-border-main rounded-lg py-2 px-3 text-white font-sans text-sm transition-all duration-200 focus:outline-none focus:border-brand-primary focus:bg-white/6"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
               >
                 {categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
+                  <option key={cat} value={cat} className="bg-sidebar-bg text-white">{cat}</option>
                 ))}
               </select>
             </div>
 
-            <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
-              <label htmlFor="sort-by" style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Sort By</label>
+            <div className="flex flex-col gap-1.5 flex-1">
+              <label htmlFor="sort-by" className="text-xs font-semibold uppercase tracking-wider text-gray-400">Sort By</label>
               <select
                 id="sort-by"
-                className="form-control"
-                style={{ padding: '0.5rem 0.75rem' }}
+                className="w-full bg-white/3 border border-border-main rounded-lg py-2 px-3 text-white font-sans text-sm transition-all duration-200 focus:outline-none focus:border-brand-primary focus:bg-white/6"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
               >
-                <option value="newest">Newest Date</option>
-                <option value="oldest">Oldest Date</option>
-                <option value="highest">Amount: High to Low</option>
-                <option value="lowest">Amount: Low to High</option>
+                <option value="newest" className="bg-sidebar-bg text-white">Newest Date</option>
+                <option value="oldest" className="bg-sidebar-bg text-white">Oldest Date</option>
+                <option value="highest" className="bg-sidebar-bg text-white">Amount: High to Low</option>
+                <option value="lowest" className="bg-sidebar-bg text-white">Amount: Low to High</option>
               </select>
             </div>
           </div>
@@ -82,9 +81,12 @@ export default function AllExpenses() {
       </div>
 
       {/* Expense List display */}
-      <div className="card">
+      <div className="bg-card-bg backdrop-blur-md border border-border-main rounded-2xl p-6 shadow-2xl transition-all duration-300 hover:border-brand-primary/30">
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: '#9ca3af' }}>Loading expenses...</div>
+          <div className="text-center py-12 text-gray-400 text-sm">
+            <div className="w-6 h-6 border-2 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+            Loading ledger...
+          </div>
         ) : (
           <ExpenseList expenses={filteredExpenses} onDeleteExpense={deleteExpense} />
         )}
