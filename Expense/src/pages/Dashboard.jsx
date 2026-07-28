@@ -317,8 +317,10 @@ export default function Dashboard() {
 
         {/* Right Column: Recent Transactions & Form (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Add Expense Form */}
-          <ExpenseForm onAddExpense={addExpense} />
+          {/* Add Expense Form (hidden on mobile, shown on desktop) */}
+          <div className="hidden md:block">
+            <ExpenseForm onAddExpense={addExpense} />
+          </div>
 
           {/* Recent list panel */}
           <div className="glass-card p-5 rounded-[16px] shadow-[0px_4px_20px_rgba(15,23,42,0.05)]">

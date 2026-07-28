@@ -3,12 +3,19 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useNotifications } from '../hooks/useNotifications';
 import { useSettings } from '../hooks/useSettings';
+import { useExpenses } from '../hooks/useExpenses';
+import ExpenseForm from './ExpenseForm';
 
 export default function Layout() {
   const { currentUser, logout } = useAuth();
   const { notifications, unreadCount, markAllAsRead, markAsRead } = useNotifications();
   const { settings } = useSettings();
+  const { addExpense } = useExpenses();
+  
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -157,7 +164,7 @@ export default function Layout() {
       </aside>
 
       {/* MOBILE BOTTOM NAVIGATION (Mobile only) */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-3 pt-2 bg-white/90 backdrop-blur-lg border-t border-outline-variant shadow-[0px_-4px_20px_rgba(15,23,42,0.05)]">
+      <nav className="md:hidden fixed bottom-0 left-0 w-full z-45 flex justify-around items-center px-4 pb-3 pt-2 bg-white/90 backdrop-blur-lg border-t border-outline-variant shadow-[0px_-4px_20px_rgba(15,23,42,0.05)]">
         <NavLink 
           to="/" 
           className={({ isActive }) => 
@@ -184,12 +191,7 @@ export default function Layout() {
         </NavLink>
 
         <button 
-          onClick={() => {
-            const element = document.getElementById('add-expense-section');
-            if (element) {
-              element.scrollIntoView({ behavior: 'smooth' });
-            }
-          }}
+          onClick={() => setShowAddModal(true)}
           className="flex flex-col items-center justify-center py-1 px-3 text-brand-teal cursor-pointer"
         >
           <span className="material-symbols-outlined text-[28px]">add_circle</span>
@@ -208,11 +210,141 @@ export default function Layout() {
           <span className="text-[10px] font-semibold mt-0.5">Budgets</span>
         </NavLink>
 
-        <a href="#" className="flex flex-col items-center justify-center py-1 px-3 text-on-surface-variant opacity-40 cursor-not-allowed">
+        <button 
+          onClick={() => setShowMenu(true)}
+          className="flex flex-col items-center justify-center py-1 px-3 text-on-surface-variant hover:text-brand-teal cursor-pointer"
+        >
           <span className="material-symbols-outlined">menu</span>
           <span className="text-[10px] font-semibold mt-0.5">Menu</span>
-        </a>
+        </button>
       </nav>
+
+      {/* MOBILE EXPLORE DRAWER */}
+      {showMenu && (
+        <>
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 animate-fade-in" onClick={() => setShowMenu(false)}></div>
+          <div className="fixed bottom-0 left-0 w-full bg-white rounded-t-[28px] shadow-2xl z-50 p-6 space-y-6 animate-slide-up select-none">
+            <div className="flex justify-between items-center border-b border-outline-variant/20 pb-3">
+              <h3 className="font-heading font-extrabold text-lg text-on-surface">Explore SpendWise</h3>
+              <button 
+                onClick={() => setShowMenu(false)}
+                className="text-on-surface-variant hover:text-brand-coral cursor-pointer p-1 rounded-md hover:bg-black/5 flex items-center"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <NavLink 
+                to="/" 
+                onClick={() => setShowMenu(false)}
+                className={({ isActive }) => 
+                  `p-4 rounded-2xl flex flex-col items-center justify-center gap-2 border transition-all ${
+                    isActive 
+                      ? "bg-secondary-fixed border-brand-teal text-brand-teal font-bold" 
+                      : "bg-surface-container-low border-transparent text-on-surface-variant hover:bg-surface-container-high"
+                  }`
+                }
+                end
+              >
+                <span className="material-symbols-outlined text-2xl">dashboard</span>
+                <span className="text-sm font-semibold">Dashboard</span>
+              </NavLink>
+
+              <NavLink 
+                to="/expenses" 
+                onClick={() => setShowMenu(false)}
+                className={({ isActive }) => 
+                  `p-4 rounded-2xl flex flex-col items-center justify-center gap-2 border transition-all ${
+                    isActive 
+                      ? "bg-secondary-fixed border-brand-teal text-brand-teal font-bold" 
+                      : "bg-surface-container-low border-transparent text-on-surface-variant hover:bg-surface-container-high"
+                  }`
+                }
+              >
+                <span className="material-symbols-outlined text-2xl">receipt_long</span>
+                <span className="text-sm font-semibold">Transactions</span>
+              </NavLink>
+
+              <NavLink 
+                to="/budgets" 
+                onClick={() => setShowMenu(false)}
+                className={({ isActive }) => 
+                  `p-4 rounded-2xl flex flex-col items-center justify-center gap-2 border transition-all ${
+                    isActive 
+                      ? "bg-secondary-fixed border-brand-teal text-brand-teal font-bold" 
+                      : "bg-surface-container-low border-transparent text-on-surface-variant hover:bg-surface-container-high"
+                  }`
+                }
+              >
+                <span className="material-symbols-outlined text-2xl">account_balance_wallet</span>
+                <span className="text-sm font-semibold">Budgets</span>
+              </NavLink>
+
+              <NavLink 
+                to="/goals" 
+                onClick={() => setShowMenu(false)}
+                className={({ isActive }) => 
+                  `p-4 rounded-2xl flex flex-col items-center justify-center gap-2 border transition-all ${
+                    isActive 
+                      ? "bg-secondary-fixed border-brand-teal text-brand-teal font-bold" 
+                      : "bg-surface-container-low border-transparent text-on-surface-variant hover:bg-surface-container-high"
+                  }`
+                }
+              >
+                <span className="material-symbols-outlined text-2xl">ads_click</span>
+                <span className="text-sm font-semibold">Goals</span>
+              </NavLink>
+
+              <NavLink 
+                to="/settings" 
+                onClick={() => setShowMenu(false)}
+                className={({ isActive }) => 
+                  `p-4 rounded-2xl flex flex-col items-center justify-center gap-2 border transition-all ${
+                    isActive 
+                      ? "bg-secondary-fixed border-brand-teal text-brand-teal font-bold" 
+                      : "bg-surface-container-low border-transparent text-on-surface-variant hover:bg-surface-container-high"
+                  }`
+                }
+              >
+                <span className="material-symbols-outlined text-2xl">settings</span>
+                <span className="text-sm font-semibold">Settings</span>
+              </NavLink>
+
+              <button
+                onClick={() => {
+                  setShowMenu(false);
+                  handleLogout();
+                }}
+                className="p-4 rounded-2xl flex flex-col items-center justify-center gap-2 border border-transparent bg-brand-coral/10 text-brand-coral hover:bg-brand-coral/20 transition-all cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-2xl">logout</span>
+                <span className="text-sm font-semibold">Log Out</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* MOBILE ADD EXPENSE POPUP MODAL */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-6 z-50 animate-fade-in">
+          <div className="w-full max-w-[420px] relative animate-scale-up">
+            <button 
+              onClick={() => setShowAddModal(false)}
+              className="absolute top-4 right-4 text-on-surface-variant hover:text-brand-coral cursor-pointer p-1 rounded-md hover:bg-black/5 flex items-center z-10"
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
+            <ExpenseForm 
+              onAddExpense={async (data) => {
+                await addExpense(data);
+                setShowAddModal(false);
+              }} 
+            />
+          </div>
+        </div>
+      )}
 
       {/* MAIN LAYOUT WRAPPER */}
       <div className="flex-1 md:ml-[280px] flex flex-col min-h-screen">
@@ -223,12 +355,7 @@ export default function Layout() {
           </div>
           <div className="flex items-center gap-4 md:gap-6">
             <button 
-              onClick={() => {
-                const element = document.getElementById('add-expense-section');
-                if (element) {
-                  element.scrollIntoView({ behavior: 'smooth' });
-                }
-              }}
+              onClick={() => setShowAddModal(true)}
               className="hidden sm:flex bg-primary text-on-primary px-6 py-2.5 rounded-full font-bold text-sm shadow-md hover:opacity-90 transition-all items-center gap-2 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]">add</span>
